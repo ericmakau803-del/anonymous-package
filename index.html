@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year, Vicky! ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Permanent+Marker&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --secondary: #ff758f;
+            --bg: #fff5f8;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background-color: var(--bg);
+            color: #333;
+            text-align: center;
+            scroll-behavior: smooth;
+        }
+
+        /* --- Music Toggle --- */
+        #music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--primary);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* --- Header Section --- */
+        .hero-section {
+            height: 70vh;
+            /* HAPA NDIYO PICHA YA VICKY ITAKAA */
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('vicky.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .hero-section h1 { font-size: 3.5rem; margin: 0; text-shadow: 2px 2px 15px rgba(0,0,0,0.6); }
+        .hero-section p { font-size: 1.3rem; font-style: italic; background: rgba(255, 77, 109, 0.2); padding: 5px 15px; border-radius: 20px; }
+
+        /* --- Options Grid --- */
+        .options-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 50px 10%;
+            background: white;
+        }
+
+        .option-card {
+            background: var(--bg);
+            padding: 30px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .option-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .option-card i { font-size: 3rem; color: var(--primary); margin-bottom: 15px; }
+
+        /* --- Content Sections --- */
+        .content-area { display: none; padding: 60px 20px; min-height: 450px; }
+        .content-area.active { display: block; animation: fadeIn 0.6s ease-in-out; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Note Box --- */
+        .note-box {
+            background: #fdfae6;
+            max-width: 550px;
+            margin: 0 auto;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 10px 10px 20px rgba(0,0,0,0.05);
+            position: relative;
+            min-height: 250px;
+            border-left: 5px solid #ffeb3b;
+        }
+
+        #scissors { font-size: 4.5rem; cursor: pointer; color: var(--primary); animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        
+        #vicky-fireworks {
+            font-family: 'Permanent Marker', cursive;
+            font-size: 5.5rem;
+            color: var(--primary);
+            display: none;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            text-shadow: 0 0 20px rgba(255, 77, 109, 0.5);
+        }
+
+        /* --- Spin Wheel --- */
+        .wheel-container { position: relative; width: 320px; height: 320px; margin: 0 auto; }
+        #wheel {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            border: 8px solid var(--primary);
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            background: conic-gradient(#ffadad 0 72deg, #ffd6a5 72deg 144deg, #fdffb6 144deg 216deg, #caffbf 216deg 288deg, #9bf6ff 288deg 360deg);
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        .pointer {
+            position: absolute; top: -25px; left: 50%; transform: translateX(-50%);
+            border-left: 20px solid transparent; border-right: 20px solid transparent;
+            border-top: 35px solid var(--primary); z-index: 10;
+        }
+
+        .spin-btn {
+            margin-top: 35px; padding: 18px 40px; 
+            background: var(--primary); color: white; 
+            border: none; border-radius: 40px; 
+            cursor: pointer; font-size: 1.2rem; font-weight: bold;
+            transition: 0.3s;
+        }
+        .spin-btn:hover { background: #c9184a; transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+    <audio id="vickyMusic" loop>
+        <source src="vicky-jam.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="music-control" onclick="toggleMusic()">
+        <i id="music-icon" class="fas fa-volume-mute"></i>
+    </div>
+
+    <div class="hero-section">
+        <h1>For My Vicky ❤️</h1>
+        <p>"Mwaka mpya, miondoko ile ile ya ujanja..."</p>
+    </div>
+
+    <div class="options-section">
+        <div class="option-card" onclick="showSection('note')">
+            <i class="fas fa-envelope-open-heart"></i>
+            <h3>The Love Note</h3>
+            <p>Click uone kama utacheka ama utalia!</p>
+        </div>
+        <div class="option-card" onclick="showSection('game')">
+            <i class="fas fa-gamepad"></i>
+            <h3>The Spin Game</h3>
+            <p>Spin wheel uone form ya leo ni gani.</p>
+        </div>
+        <div class="option-card" onclick="showSection('us')">
+            <i class="fas fa-heart"></i>
+            <h3>Us Forever</h3>
+            <p>Kitu kidogo tu ya kukukumbusha niko rada.</p>
+        </div>
+    </div>
+
+    <div id="note" class="content-area">
+        <h2>💌 A Message for Vicky</h2>
+        <div class="note-box">
+            <div id="scissors" onclick="revealNote()">
+                <i class="fas fa-cut"></i>
+                <p style="font-size: 1rem; font-family: 'Poppins';">Tap to cut and open!</p>
+            </div>
+            <div id="vicky-fireworks">VICKY! 🎆</div>
+            <div id="note-text" style="display:none; font-family: 'Caveat', cursive; font-size: 1.6rem; text-align: left;">
+                "My Dearest Vicky, <br><br> 
+                Happy New Year! Sijui mbona bado unanivumilia, lakini I'm grateful mbaya. Prepare for 365 days of my dry jokes na mimi kukula fries zako 'just one'. <br><br>
+                Nakulove kinyama!"
+            </div>
+        </div>
+    </div>
+
+    <div id="game" class="content-area">
+        <h2>🎡 Spin for a Playful Treat!</h2>
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <div id="wheel"></div>
+        </div>
+        <button class="spin-btn" onclick="spinWheel()">TAP TO SPIN!</button>
+        <h3 id="spin-result" style="margin-top:25px; color:var(--primary); font-size: 1.8rem;"></h3>
+    </div>
+
+    <div id="us" class="content-area">
+        <h2>Together Since Day 1</h2>
+        <p>Hapa tunaweza weka picha zetu baadaye... Lakini kwa sasa, jua tu unanibamba sana!</p>
+        <div style="margin-top: 40px;">
+            <i class="fas fa-infinity" style="font-size: 6rem; color: var(--primary); opacity: 0.8;"></i>
+            <p style="font-weight: bold; margin-top: 20px;">Vicky & [Your Name]</p>
+        </div>
+    </div>
+
+    <script>
+        const music = document.getElementById('vickyMusic');
+        const musicIcon = document.getElementById('music-icon');
+
+        function toggleMusic() {
+            if (music.paused) {
+                music.play();
+                musicIcon.classList.replace('fa-volume-mute', 'fa-volume-up');
+            } else {
+                music.pause();
+                musicIcon.classList.replace('fa-volume-up', 'fa-volume-mute');
+            }
+        }
+
+        function showSection(id) {
+            // Washa mziki akianza ku-explore
+            if (music.paused) {
+                music.play().catch(e => console.log("Interaction required"));
+                musicIcon.classList.replace('fa-volume-mute', 'fa-volume-up');
+            }
+            document.querySelectorAll('.content-area').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function revealNote() {
+            document.getElementById('scissors').style.display = 'none';
+            document.getElementById('vicky-fireworks').style.display = 'block';
+            
+            // Fireworks effect mbili kwa mpigo
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            setTimeout(() => {
+                confetti({ particleCount: 100, spread: 100, origin: { y: 0.3 } });
+            }, 300);
+            
+            setTimeout(() => {
+                document.getElementById('vicky-fireworks').style.display = 'none';
+                document.getElementById('note-text').style.display = 'block';
+            }, 2000);
+        }
+
+        let rotation = 0;
+        function spinWheel() {
+            const prizes = ["One Song Dance 💃", "A Long Warm Hug 🤗", "Truth or Dare? 🤫", "Staring Contest 👀", "Winner's Choice! ✨"];
+            rotation += 1800 + Math.random() * 360;
+            const wheel = document.getElementById('wheel');
+            wheel.style.transform = `rotate(${rotation}deg)`;
+            
+            document.getElementById('spin-result').innerText = "Haya, let's see...";
+            
+            setTimeout(() => {
+                const actualDeg = rotation % 360;
+                const index = Math.floor(((360 - actualDeg) % 360) / 72);
+                document.getElementById('spin-result').innerText = "Vicky won: " + prizes[index];
+                confetti({ particleCount: 150, spread: 60 });
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
